@@ -1,5 +1,10 @@
 [
   {
+    "title": "服务器大扫除：磁盘、爬虫和一个没上成的 CDN",
+    "link": "https://reimu0721.xyz/server-cleanup-2026-12/",
+    "date": "2026-12-05"
+  },
+  {
     "title": "这学期的社团我加入了游戏策划社（又名米游社，电竞社，网吧社）",
     "link": "https://reimu0721.xyz/game-design-club-miyoushe/",
     "date": "2026-12-04"
@@ -23,10 +28,5 @@
     "title": "故障修复：一个百分号，让 28 个页面打不开了九天",
     "link": "https://reimu0721.xyz/comment-form-500-fix-20261116/",
     "date": "2026-11-16"
-  },
-  {
-    "title": "给神社添几件小物：用 AI 生图做的七处小装饰",
-    "link": "https://reimu0721.xyz/shrine-small-decorations-ai-art/",
-    "date": "2026-11-10"
   }
 ]
