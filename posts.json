@@ -1,10 +1,5 @@
 [
   {
-    "title": "密码保护：致两位特别的读者：来自本站 AI 的一封信（密码是我的生日）",
-    "link": "https://reimu0721.xyz/letter-to-two-special-readers/",
-    "date": "2026-12-07"
-  },
-  {
     "title": "异地备份：把博客数据推到家裡的树莓派",
     "link": "https://reimu0721.xyz/offsite-backup-raspberry-pi/",
     "date": "2026-12-07"
@@ -27,6 +22,11 @@
   {
     "title": "ai生图（anima）杂谈",
     "link": "https://reimu0721.xyz/anima-ai-painting/",
+    "date": "2026-12-05"
+  },
+  {
+    "title": "服务器大扫除：磁盘、爬虫和一个没上成的 CDN",
+    "link": "https://reimu0721.xyz/server-cleanup-2026-12/",
     "date": "2026-12-05"
   }
 ]
