@@ -6,7 +6,6 @@ const shadow = document.querySelector('.shadow');
 const messages = document.querySelector('.messages');
 const score = document.querySelector('output');
 const pause = document.querySelector('.pause');
-const promptText = document.querySelector('.prompt');
 const rain = createRain(sky, avatar, document.querySelector('header'));
 
 // 模拟 QQ 消息，左右交替冒泡，固定保留最近十条。
@@ -63,8 +62,6 @@ function setPaused(paused) {
   rain.setPaused(paused);
   pause.title = paused ? '继续' : '暂停';
   pause.setAttribute('aria-label', pause.title);
-  promptText.textContent = paused ? '继续' : '跳一跳';
-  stage.setAttribute('aria-label', paused ? '继续并跳一跳' : '跳一跳');
   for (const animation of jumpAnimations) {
     if (animation.playState === 'running' && paused) animation.pause();
     if (animation.playState === 'paused' && !paused) animation.play();
@@ -74,10 +71,23 @@ function setPaused(paused) {
 stage.addEventListener('click', jump);
 pause.addEventListener('click', () => setPaused(!scene.classList.contains('paused')));
 document.addEventListener('keydown', event => {
-  if (event.target === document.body && (event.code === 'Space' || event.code === 'Enter')) {
+  if (!scene.hidden && event.target === document.body && (event.code === 'Space' || event.code === 'Enter')) {
     event.preventDefault();
     if (!event.repeat) jump();
   }
 });
 
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+
+// 切换到游戏时停止物理模拟，返回时恢复此前的暂停状态和跳跃进度。
+let pausedBeforeGame = false;
+function showJumpScene(visible) {
+  if (visible) {
+    scene.hidden = false;
+    setPaused(pausedBeforeGame);
+  } else {
+    pausedBeforeGame = scene.classList.contains('paused');
+    setPaused(true);
+    scene.hidden = true;
+  }
+}

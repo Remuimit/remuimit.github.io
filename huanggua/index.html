@@ -3,19 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f5f8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#182231" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <title>黄瓜酱~</title>
-  <meta name="description" content="黄瓜酱~ 点击屏幕跳一跳。">
+  <meta name="description" content="黄瓜酱~ 轻触屏幕让头像跳跃，或挑战黄瓜弹幕生存游戏。">
   <link rel="icon" type="image/png" href="noto.png">
   <link rel="license" href="credits.txt">
   <link rel="preload" href="vomit.png" as="image">
-  <link rel="stylesheet" href="rain.css?v=2">
+  <link rel="stylesheet" href="rain.css?v=3">
+  <link rel="stylesheet" href="game.css?v=2">
   <script defer src="matter.min.js"></script>
   <script defer src="physics.js"></script>
-  <script defer src="rain.js?v=2"></script>
+  <script defer src="rain.js?v=4"></script>
+  <script defer src="game.js?v=2"></script>
 </head>
-<body>
-  <main>
+<body data-mode="home">
+  <main id="original">
     <!-- 🥒 and 🤮: Microsoft Fluent Emoji, Google Noto Emoji and Twemoji
          (Twitter, Inc. and contributors, CC BY 4.0). See credits.txt. -->
     <div class="rain" aria-hidden="true"></div>
@@ -25,13 +29,118 @@
       <h1>黄瓜酱~</h1>
       <button class="pause" aria-label="暂停" title="暂停"></button>
     </header>
-    <button class="stage" aria-label="跳一跳">
+    <div class="stage">
       <span class="shadow"></span>
       <span class="jumper">
-        <span class="frame"><img src="avatar.jpg" alt="" width="640" height="640" draggable="false"></span>
+        <span class="frame"><img id="face" src="avatar.jpg" alt="" width="640" height="640" draggable="false"></span>
       </span>
-      <span class="prompt">跳一跳</span>
+    </div>
+    <button id="start">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M7 5h10c3 0 4 2 5 7l.7 4a3 3 0 0 1-5 2.8L15 16H9l-2.7 2.8a3 3 0 0 1-5-2.8l.7-4Q3 5 7 5Z"
+          fill="white"
+        />
+        <path
+          d="M5 11h5M7.5 8.5v5M15 12h.2M18 10h.2"
+          stroke="#059877"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      开始游戏
     </button>
   </main>
+
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor" stroke-width="1.8" />
+        <path d="M16 8q3 4 0 8M19 4q6 8 0 16" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor" />
+        <path d="m16 10 5 5m0-5-5 5" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4.7" /></symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="14" r="8" />
+        <path d="M12 10v4l3 1m-5-13h4m-2 0v3m6 3 2-2" />
+      </symbol>
+    </defs>
+  </svg>
+  <div id="sky">
+    <div id="rays"></div>
+    <div class="dots"></div>
+    <svg class="land" viewBox="0 0 1500 360" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        fill="#c1f3ff"
+        d="M0 20Q127 0 184 137Q258 94 324 176Q444 129 521 228Q640 176 709 269Q815 162 938 235Q996 138 1115 176Q1179 81 1270 135Q1324 20 1500 0V360H0Z"
+      />
+      <path
+        fill="#fff"
+        d="M0 52Q120 30 150 171Q248 124 313 211Q366 184 411 217Q476 218 518 271Q610 207 732 301Q821 221 936 281Q986 189 1102 220Q1158 148 1228 175Q1278 97 1358 141Q1381 48 1500 34V360H0Z"
+      />
+      <path
+        fill="#c4ecff"
+        d="M0 146Q64 145 91 211Q142 180 190 242Q247 220 275 272Q391 245 434 316Q587 264 720 354Q885 254 1022 305Q1073 238 1170 249Q1201 192 1271 214Q1331 150 1398 191Q1422 137 1500 122V360H0Z"
+      />
+      <path
+        fill="#71dfc4"
+        d="M0 240Q141 184 402 335Q524 311 656 371L909 368Q1042 296 1190 323Q1414 193 1500 214V360H0Z"
+      />
+      <path
+        fill="#acee79"
+        d="M0 268Q119 245 232 303Q332 288 486 360H0ZM1500 239Q1408 235 1240 327Q1151 312 1034 360H1500Z"
+      />
+      <path
+        fill="#57d7a1"
+        d="M0 291Q52 238 104 310Q141 266 183 320Q217 302 262 360H0ZM1500 293Q1454 225 1399 299Q1328 274 1314 337Q1261 304 1223 360H1500Z"
+      />
+    </svg>
+  </div>
+  <div id="game" hidden>
+    <div id="chats" aria-hidden="true"></div>
+    <div id="field">
+      <canvas id="board" aria-label="黄瓜弹幕，移动头像躲避黄瓜"></canvas>
+      <div id="intro"></div>
+      <div id="status"></div>
+    </div>
+    <div id="hud">
+      <div class="row">
+        <strong id="time"
+          ><svg><use href="#clock" /></svg><span id="seconds">0.0</span><small>s</small></strong
+        >
+        <div id="wave"></div>
+        <button class="round" id="audio" aria-label="关闭声音">
+          <svg><use href="#sound" /></svg></button
+        ><button class="round" id="stop" aria-label="暂停">
+          <svg><use href="#pause" /></svg>
+        </button>
+      </div>
+      <div class="meter">
+        <span id="mood">😐</span>反胃值
+        <div class="track"><div id="fill"></div></div>
+        <b id="level">0%</b>
+      </div>
+    </div>
+    <div id="foot">
+      <div class="count">
+        <span>躲过黄瓜</span>
+        <div><b id="count">0</b> 根</div>
+      </div>
+      <button id="blast" aria-label="释放呕吐冲击波">
+        <span>🤮</span>
+        <div><b id="ready">呕吐冲击波</b><small id="tip">点击或按空格</small></div>
+      </button>
+    </div>
+  </div>
+  <div id="veil" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="caption">
+      <h2 id="caption"></h2>
+      <div id="info"></div>
+      <div class="actions"></div>
+    </section>
+  </div>
 </body>
 </html>
