@@ -1,0 +1,36 @@
+name: Auto-approve pull requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: auto-approve-${{ github.event.pull_request.number }}
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    steps:
+      # pull_request_target 使用主仓库的权限，只调用 GitHub API，不检出 PR 代码。
+      - name: Approve the current PR revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          pr="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          head_sha=$(gh api "$pr" --jq 'select(.state == "open") | .head.sha')
+          if [[ -z "$head_sha" ]]; then
+            exit 0
+          fi
+
+          # 重跑任务或重新打开同一个 PR 时，避免重复批准同一版代码。
+          approvals=$(gh api "$pr/reviews?per_page=100" --paginate --jq '
+            .[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED") | .commit_id')
+          if grep -Fxq "$head_sha" <<< "$approvals"; then
+            exit 0
+          fi
+
+          gh api --method POST "$pr/reviews" -f event=APPROVE -f commit_id="$head_sha" --silent
