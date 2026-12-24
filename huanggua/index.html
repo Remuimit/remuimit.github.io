@@ -11,14 +11,18 @@
   <link rel="icon" type="image/png" href="noto.png">
   <link rel="license" href="credits.txt">
   <link rel="preload" href="vomit.png" as="image">
-  <link rel="stylesheet" href="rain.css?v=3">
-  <link rel="stylesheet" href="game.css?v=2">
+  <link rel="stylesheet" href="rain.css?v=4">
+  <link rel="stylesheet" href="game.css?v=3">
   <script defer src="matter.min.js"></script>
   <script defer src="physics.js"></script>
   <script defer src="rain.js?v=4"></script>
-  <script defer src="game.js?v=2"></script>
+  <script defer src="game.js?v=3"></script>
 </head>
 <body data-mode="home">
+  <script>
+    // 在延迟加载的游戏脚本就绪前就显示对应场景，避免直达游戏时闪过黄瓜雨。
+    if (new URLSearchParams(location.search).has('play')) document.body.dataset.mode = 'game';
+  </script>
   <main id="original">
     <!-- 🥒 and 🤮: Microsoft Fluent Emoji, Google Noto Emoji and Twemoji
          (Twitter, Inc. and contributors, CC BY 4.0). See credits.txt. -->
@@ -26,7 +30,7 @@
     <div class="chat" aria-hidden="true"><div class="messages"></div></div>
     <header>
       <div class="score">跳跃 <output>0</output> 次</div>
-      <h1>黄瓜酱~</h1>
+      <h1><a href="/" aria-label="返回黄瓜酱主页">黄瓜酱~</a></h1>
       <button class="pause" aria-label="暂停" title="暂停"></button>
     </header>
     <div class="stage">

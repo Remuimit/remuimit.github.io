@@ -1,6 +1,7 @@
-title: 红白Reimu的小窝
-description: 来博丽神社抽一支御神签，翻翻 AI 实验和建站笔记，和大家一起下国际象棋，在留言板挂一块绘马。
+title: 黄瓜酱的极限忍耐
+description: 躲开飞来的黄瓜，别让反胃值达到 100%！来挑战弹幕生存纪录，或者去黄瓜雨里点一点黄瓜酱。
 url: https://remuimit.github.io
+repository: https://github.com/Remuimit/remuimit.github.io
 language: zh-CN
 timezone: Asia/Shanghai
-theme: reimu
+theme: huanggua

@@ -1,176 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fffaf6">
-  <title>红白Reimu的小窝 · www.reimu0721.xyz</title>
-  <meta name="description" content="来博丽神社抽一支御神签，翻翻 AI 实验和建站笔记，和大家一起下国际象棋，在留言板挂一块绘马。">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6fcf2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#102921" media="(prefers-color-scheme: dark)">
+  <title>黄瓜酱的极限忍耐</title>
+  <meta name="description" content="躲开飞来的黄瓜，别让反胃值达到 100%！来挑战弹幕生存纪录，或者去黄瓜雨里点一点黄瓜酱。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="红白Reimu的小窝">
-  <meta property="og:description" content="来博丽神社抽一支御神签，翻翻 AI 实验和建站笔记，和大家一起下国际象棋，在留言板挂一块绘马。">
-  <meta property="og:image" content="https://remuimit.github.io/assets/preview.png">
+  <meta property="og:title" content="黄瓜酱的极限忍耐">
+  <meta property="og:description" content="躲开飞来的黄瓜，别让反胃值达到 100%！来挑战弹幕生存纪录，或者去黄瓜雨里点一点黄瓜酱。">
   <meta property="og:url" content="https://remuimit.github.io/">
+  <meta property="og:image" content="https://remuimit.github.io/huanggua/avatar.jpg">
   <link rel="canonical" href="https://remuimit.github.io/">
-  <link rel="icon" href="/assets/yinyang.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/source-cn.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/reimu.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script defer src="/assets/site.js"></script>
+  <link rel="icon" href="/huanggua/noto.png" type="image/png">
+  <link rel="license" href="/huanggua/credits.txt">
+  <link rel="preload" href="/assets/title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/home.css">
+  <script defer src="/assets/home.js"></script>
 <meta name="generator" content="Hexo 8.1.2"></head>
-<body id="top">
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6.5 6H18v11.5"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-    <symbol id="gate" viewBox="0 0 48 48" fill="currentColor">
-      <path d="M1 5Q24 10.7 47 5l-2.6 5Q24 14.6 3.6 10zM6 12.3q18 3.5 36 0l-1 3.4a96 96 0 0 1-34 0z"/>
-      <path d="M10.6 15h5L14 42H8.5zm21.8 0h5l2.1 27H34zM4 20h40v4H4zm17-4h6v5h-6zM7 40h8.5v3.5H7zm25.5 0H41v3.5h-8.5z"/>
-      <path d="M14 24q10 6.8 20 0M18 26v4m6-2v4m6-6v4" fill="none" stroke="currentColor" stroke-width="1.7"/>
-    </symbol>
-  </svg>
-  <header class="header">
-    <div class="wrap header-row">
-      <a href="#top" class="brand">
-        <svg class="gate" aria-hidden="true"><use href="#gate"/></svg>
-        <span>红白<em>Reimu</em>的小窝</span>
-      </a>
-      <nav id="nav" aria-label="站点导航">
-        <a href="#top" aria-current="location">首页</a>
-        <a href="#guide">小窝导览</a>
-        <a href="#posts">近期更新</a>
-        <a target="_blank" rel="noopener" href="https://www.reimu0721.xyz/about/">关于小窝 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-      </nav>
-      <div class="actions">
-        <a class="github" target="_blank" rel="noopener" href="https://github.com/Remuimit" aria-label="红白Reimu 的 GitHub" title="GitHub">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.16c-3.27.71-3.96-1.4-3.96-1.4-.54-1.35-1.31-1.71-1.31-1.71-1.07-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.75 1.28 3.42.98.1-.76.41-1.28.75-1.58-2.61-.3-5.35-1.3-5.35-5.79 0-1.28.46-2.33 1.21-3.15-.12-.3-.52-1.49.12-3.11 0 0 .99-.32 3.23 1.2a11.16 11.16 0 0 1 5.89 0c2.24-1.52 3.23-1.2 3.23-1.2.64 1.62.24 2.81.12 3.11.75.82 1.21 1.87 1.21 3.15 0 4.5-2.75 5.49-5.36 5.78.42.36.8 1.08.8 2.19v3.2c0 .31.21.67.81.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
-        </a>
-        <a class="button header-visit" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">访问主站 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-        <button class="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero" aria-labelledby="welcome">
-      <img class="hero-art" src="/assets/shrine.webp" alt="" width="999" height="1421" fetchpriority="high">
-      <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <a class="address" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">www.reimu0721.xyz</a>
-        <h1 id="welcome">红白<em>Reimu</em>的小窝</h1>
-        <p>欢迎来博丽神社坐坐，喝杯茶，抽一支御神签。<br>这里有技术手记、生活随笔，还有等你落子的棋局。</p>
-        <div class="hero-actions">
-          <a class="button primary" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">进入小窝 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-          <a class="button play" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/hakurei-shrine-promo-video/">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z"/></svg>
-            观看宣传片
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap guide" id="guide" aria-labelledby="guide-title">
-      <h2 id="guide-title"><span>小窝导览</span></h2>
-      <div class="destinations">
-        <a class="destination scroll" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/gui_dang/">
-          <img src="/assets/scroll.webp" alt="">
-          <h3>文章归档</h3>
-          <p>技术手记与生活随笔</p>
-          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-        </a>
-        <a class="destination furin" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/moments/">
-          <img src="/assets/furin.webp" alt="">
-          <h3>日常说说</h3>
-          <p>看看最近在忙什么</p>
-          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-        </a>
-        <a class="destination gamepad" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/vote-chess/">
-          <img src="/assets/gamepad.webp" alt="">
-          <h3>公共通讯棋</h3>
-          <p>投票决定下一步棋</p>
-          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-        </a>
-        <a class="destination ema" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/comments/">
-          <img src="/assets/ema.webp" alt="">
-          <h3>绘马留言板</h3>
-          <p>把心愿挂在这里</p>
-          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-        </a>
-      </div>
-    </section>
-
-    <section class="wrap updates" id="posts" aria-labelledby="updates-title">
-      <div class="updates-heading">
-        <h2 id="updates-title">近期更新</h2>
-        <a target="_blank" rel="noopener" href="https://www.reimu0721.xyz/gui_dang/">全部文章 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-      </div>
-      <ul class="post-list">
-        <li>
-          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/femme-gpt-sovits-training-log/">
-            <time datetime="2026-12-22">2026-12-22</time>
-            <span>从 70 分钟语音集到 Femme：我是怎么训出一个 GPT-SoVITS 语音模型的</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-        </li>
-        <li>
-          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/days-in-nbh-1/">
-            <time datetime="2026-12-18">2026-12-18</time>
-            <span>Days in NBH（上）</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-        </li>
-        <li>
-          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/school-cafe-shelf-gone/">
-            <time datetime="2026-12-15">2026-12-15</time>
-            <span>学校咖啡馆的架子没了</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-        </li>
-        <li>
-          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/pukey-goddess-shot-trick-review/">
-            <time datetime="2026-12-11">2026-12-11</time>
-            <span>『酒鬼女神的酒诡』玩后感</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-        </li>
-        <li>
-          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/quit-ai/">
-            <time datetime="2026-12-11">2026-12-11</time>
-            <span>戒AI</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-        </li>
-        <li>
-          <a target="_blank" rel="noopener" href="https://reimu0721.xyz/offsite-backup-raspberry-pi/">
-            <time datetime="2026-12-07">2026-12-07</time>
-            <span>异地备份：把博客数据推到家裡的树莓派</span>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-          </a>
-        </li>
-      </ul>
-    </section>
-  </main>
-
-  <footer id="about">
-    <div class="wrap footer-row">
-      <div>
-        <a class="footer-link" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/">前往博丽神社 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-        <p>© 2026 红白Reimu <span>·</span> Hexo &amp; GitHub Pages</p>
-      </div>
-      <img src="/assets/landscape.webp" width="560" height="251" loading="lazy" alt="">
-    </div>
-  </footer>
-
-  <dialog aria-labelledby="film-title">
-    <div class="film-header">
-      <strong id="film-title">一分钟逛完博丽神社</strong>
-      <button class="close" aria-label="关闭宣传片" autofocus>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+<body>
+  <header>
+    <div class="brand"><img src="/huanggua/noto.png" alt="" width="44" height="44">黄瓜酱<span>~</span></div>
+    <nav aria-label="游戏导航">
+      <button type="button" class="help" aria-haspopup="dialog" aria-controls="rules">
+        <span aria-hidden="true">?</span>玩法说明
       </button>
+      <a class="github" target="_blank" rel="noopener" href="https://github.com/Remuimit/remuimit.github.io" aria-label="查看 GitHub 源码" title="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.16c-3.27.71-3.96-1.4-3.96-1.4-.54-1.35-1.31-1.71-1.31-1.71-1.07-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.75 1.28 3.42.98.1-.76.41-1.28.75-1.58-2.61-.3-5.35-1.3-5.35-5.79 0-1.28.46-2.33 1.21-3.15-.12-.3-.52-1.49.12-3.11 0 0 .99-.32 3.23 1.2a11.16 11.16 0 0 1 5.89 0c2.24-1.52 3.23-1.2 3.23-1.2.64 1.62.24 2.81.12 3.11.75.82 1.21 1.87 1.21 3.15 0 4.5-2.75 5.49-5.36 5.78.42.36.8 1.08.8 2.19v3.2c0 .31.21.67.81.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1 aria-label="黄瓜酱的极限忍耐">
+        <span class="name">黄瓜酱<span class="particle">的</span></span>
+        <span class="challenge">极限忍耐</span>
+      </h1>
+      <p>躲开黄瓜弹幕，忍住别吐！<br>反胃值达到 100% 就出局，你能撑几秒？</p>
+      <div class="choices">
+        <a class="action play" href="/huanggua/?play"><i class="triangle" aria-hidden="true"></i>开始游戏</a>
+        <a class="action rain" href="/huanggua/"><img src="/huanggua/fluent.png" width="30" height="30" alt="">黄瓜雨</a>
+      </div>
+      <div id="best" hidden>🏆 个人最佳 <strong></strong> 秒</div>
     </div>
-    <video controls playsinline preload="none" src="https://reimu0721.xyz/wp-content/uploads/2026/10/reimu-promo-2026.mp4" aria-label="红白Reimu的小窝宣传片"></video>
-    <a class="film-page" target="_blank" rel="noopener" href="https://www.reimu0721.xyz/hakurei-shrine-promo-video/">在主站观看并阅读图文介绍 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <button type="button" class="mascot" aria-label="点一下黄瓜酱，让头像跳起来">
+      <span class="spot"></span>
+      <span class="sticker"><img src="/huanggua/avatar.jpg" alt="" fetchpriority="high" width="640" height="640" draggable="false"></span>
+      <span class="shout" aria-live="polite">我还能忍！</span>
+      <img class="whole" src="/huanggua/fluent.png" width="256" height="256" alt="" draggable="false">
+      <img class="sliced" src="/huanggua/noto.png" width="128" height="128" alt="" draggable="false">
+      <i class="spark spark-left"></i><i class="spark spark-right"></i>
+      <i class="stress"></i>
+    </button>
+  </main>
+  <dialog id="rules" aria-labelledby="rules-title">
+    <form method="dialog"><button class="close" aria-label="关闭" autofocus>×</button></form>
+    <h2 id="rules-title">玩法说明</h2>
+    <h3>躲开黄瓜</h3>
+    <p>每 30 秒换一波弹幕。<span class="desktop">移动鼠标，或用方向键、WASD 控制头像。</span><span class="touch">在场内滑动手指来移动头像。</span>碰到黄瓜会增加反胃值，喝牛奶能降低 20%。</p>
+    <h3>释放冲击波</h3>
+    <p><span class="desktop">按空格或点击技能键，</span><span class="touch">双击场地或轻点技能键，</span>清除身边的黄瓜。每次使用后需要冷却 8 秒。</p>
+    <h3>黄瓜雨</h3>
+    <p>想轻松玩一会儿？点击画面让黄瓜酱跳起来，看看天上会掉下什么。</p>
+    <a class="action play" href="/huanggua/?play"><i class="triangle" aria-hidden="true"></i>开始游戏</a>
   </dialog>
 </body>
 </html>

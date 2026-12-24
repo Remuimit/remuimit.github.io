@@ -17,6 +17,7 @@
   }
 
   const darkMode = matchMedia('(prefers-color-scheme: dark)');
+  const directPlay = document.body.dataset.mode === 'game';
   const board = $('board'),
     ctx = board.getContext('2d'),
     field = $('field');
@@ -190,6 +191,10 @@
     }
   }
   function home() {
+    if (directPlay) {
+      location.replace('/');
+      return;
+    }
     ++run;
     state = 'home';
     inputsOff();
@@ -829,7 +834,7 @@
    .join('')}</div></div>`,
       [
         ['继续游戏', resume],
-        ['返回原页', home],
+        [directPlay ? '返回主页' : '返回黄瓜雨', home],
         ['重新开始', () => start(practice)]
       ]
     );
@@ -883,7 +888,7 @@
  <p>第 ${stage + 1} 波 · ${phases[stage % 4]}<br>躲过 <strong>${dodged}</strong> 根黄瓜　释放 <strong>${uses}</strong> 次冲击波</p>`,
       [
         ['再忍一次', () => start(practice)],
-        ['返回原页', home],
+        [directPlay ? '返回主页' : '返回黄瓜雨', home],
         [
           '复制战绩',
           async (b) => {
@@ -1023,4 +1028,5 @@
       blast();
     }
   });
+  if (directPlay) start();
 })();

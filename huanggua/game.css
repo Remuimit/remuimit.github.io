@@ -1,5 +1,6 @@
 [hidden],
 body[data-mode='home'] #sky,
+body[data-mode='game'] #original,
 .defs {
   display: none !important;
 }
