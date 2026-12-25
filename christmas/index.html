@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#190e2c">
+  <title>黄瓜酱的圣诞专场 · 没绷住乐队</title>
+  <meta name="description" content="黄瓜酱，鼓手找到了，键盘手也在。就等你的竹笛了！点亮四位乐手，拆开你的圣诞礼物。">
+  <link rel="icon" type="image/png" href="../huanggua/noto.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="pixel.woff2">
+  <link rel="stylesheet" href="concert.css">
+  <script defer src="band.js"></script>
+  <script defer src="show.js"></script>
+  <script defer src="stage.js"></script>
+  <script defer src="concert.js"></script>
+</head>
+<body>
+  <main>
+    <canvas id="scenery" aria-hidden="true"></canvas>
+    <canvas id="lights" aria-hidden="true"></canvas>
+    <nav aria-label="舞台操作">
+      <a href="../" class="small"><i class="back"></i>主页</a>
+      <button type="button" class="small" id="solo" aria-controls="keyboard" aria-expanded="false"><i class="note"></i>吹两句</button>
+    </nav>
+    <header>
+      <div class="ribbon">没绷住乐队</div>
+      <h1>黄瓜酱的<span>圣诞专场</span></h1>
+      <p id="cue" role="status">点亮四位乐手，拆开圣诞礼物！</p>
+    </header>
+    <div class="musicians" role="group" aria-label="选择合奏声部">
+      <button class="musician" data-track="keys" aria-pressed="false">
+        <canvas width="80" height="80" aria-hidden="true"></canvas>
+        <span class="talk" aria-hidden="true" hidden></span>
+        <span class="name">键盘</span>
+      </button>
+      <button class="musician" data-track="drums" aria-pressed="false">
+        <canvas width="80" height="80" aria-hidden="true"></canvas>
+        <span class="talk" aria-hidden="true" hidden></span>
+        <span class="name">架子鼓</span>
+      </button>
+      <button class="musician" data-track="flute" aria-pressed="false">
+        <canvas width="80" height="80" aria-hidden="true"></canvas>
+        <span class="talk" aria-hidden="true" hidden></span>
+        <span class="name">竹笛</span>
+      </button>
+      <button class="musician" data-track="bass" aria-pressed="false">
+        <canvas width="80" height="80" aria-hidden="true"></canvas>
+        <span class="talk" aria-hidden="true" hidden></span>
+        <span class="name">贝斯</span>
+      </button>
+    </div>
+    <div class="controls">
+      <div class="actions">
+        <button class="arcade" id="play"><i class="play"></i><span>开始演出</span></button>
+        <button class="arcade" id="gift" aria-haspopup="dialog">
+          <canvas width="24" height="24" aria-hidden="true"></canvas><span>礼物 0/4</span>
+        </button>
+      </div>
+      <div id="keyboard" role="group" aria-label="竹笛即兴演奏" hidden>
+        <button>A</button><button>S</button><button>D</button><button>F</button><button>G</button><button>H</button><button>J</button>
+      </div>
+    </div>
+  </main>
+  <dialog id="keepsake" aria-labelledby="greeting">
+    <button id="close" aria-label="关闭" autofocus>×</button>
+    <article>
+      <h2 id="greeting">黄瓜酱，圣诞快乐！</h2>
+      <div id="letter"></div>
+      <div class="stub">
+        <canvas width="320" height="80" aria-label="没绷住乐队合影"></canvas>
+        <div>没绷住乐队 <time datetime="2026-12-25">2026.12.25</time></div>
+      </div>
+    </article>
+    <img id="preview" alt="黄瓜酱的圣诞专场纪念票" hidden>
+    <button id="save" class="arcade">保存纪念票</button>
+    <p id="save-status" role="status"></p>
+  </dialog>
+</body>
+</html>
