@@ -1,5 +1,5 @@
 // 图片和刚体一同出生、一同移除，飞行途中不会更换表情。
-function createRain(sky, avatar, header) {
+function createRain(sky, avatar, header, assetPath = '') {
   const { Bodies, Body, Composite, Engine, Events } = Matter;
   const engine = Engine.create();
   const step = 1000 / 120;
@@ -67,11 +67,11 @@ function createRain(sky, avatar, header) {
     img.alt = '';
     let body;
     if (face) {
-      img.src = 'vomit.png';
+      img.src = assetPath + 'vomit.png';
       body = Bodies.circle(x, y, size * .46, options);
     } else {
       const shape = cucumbers[nextCucumber++ % cucumbers.length];
-      img.src = shape.src;
+      img.src = assetPath + shape.src;
       const thickness = size * shape.thickness;
       body = Bodies.rectangle(x, y, size * shape.length, thickness, {
         ...options, chamfer: { radius: thickness * .46, quality: 4 }

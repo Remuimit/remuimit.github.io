@@ -3,77 +3,226 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#190e2c">
-  <title>黄瓜酱的圣诞专场 · 没绷住乐队</title>
-  <meta name="description" content="黄瓜酱，鼓手找到了，键盘手也在。就等你的竹笛了！点亮四位乐手，拆开你的圣诞礼物。">
-  <link rel="icon" type="image/png" href="../huanggua/noto.png">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="pixel.woff2">
-  <link rel="stylesheet" href="concert.css">
-  <script defer src="band.js"></script>
-  <script defer src="show.js"></script>
-  <script defer src="stage.js"></script>
-  <script defer src="concert.js"></script>
+  <meta name="theme-color" content="#07132e">
+  <title>致黄瓜酱的 365 天 · 2026 年度聊天记录报告</title>
+  <meta name="description" content="黄瓜酱，留存的 8,716 条消息里，藏着两朵一样的云。点开 365 颗星星，翻翻这一年的回忆吧。">
+  <meta property="og:title" content="致黄瓜酱的 365 天 · 2026 年度聊天记录报告">
+  <meta property="og:description" content="今年的圣诞礼物，藏在这片星空里。">
+  <meta property="og:image" content="https://remuimit.github.io/christmas/night.webp">
+  <link rel="icon" href="../huanggua/noto.png">
+  <link rel="preload" as="image" href="night.webp">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="lettering.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="numbers.woff2">
+  <link rel="stylesheet" href="report.css">
+  <script defer src="../huanggua/matter.min.js"></script>
+  <script defer src="../huanggua/physics.js?v=2"></script>
+  <script type="module" src="report.js"></script>
 </head>
-<body>
+<body class="cover">
+  <div class="scene" aria-hidden="true"><img id="night" src="night.webp" alt="" fetchpriority="high"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div id="rain" aria-hidden="true"></div>
+  <header>
+    <a class="home" href="../" aria-label="返回黄瓜酱主页">
+      <img id="avatar" src="../huanggua/avatar.jpg" width="40" height="40" alt="">黄瓜酱
+    </a>
+    <button class="menu" aria-haspopup="dialog" aria-controls="contents"><i aria-hidden="true"></i>目录</button>
+  </header>
   <main>
-    <canvas id="scenery" aria-hidden="true"></canvas>
-    <canvas id="lights" aria-hidden="true"></canvas>
-    <nav aria-label="舞台操作">
-      <a href="../" class="small"><i class="back"></i>主页</a>
-      <button type="button" class="small" id="solo" aria-controls="keyboard" aria-expanded="false"><i class="note"></i>吹两句</button>
-    </nav>
-    <header>
-      <div class="ribbon">没绷住乐队</div>
-      <h1>黄瓜酱的<span>圣诞专场</span></h1>
-      <p id="cue" role="status">点亮四位乐手，拆开圣诞礼物！</p>
-    </header>
-    <div class="musicians" role="group" aria-label="选择合奏声部">
-      <button class="musician" data-track="keys" aria-pressed="false">
-        <canvas width="80" height="80" aria-hidden="true"></canvas>
-        <span class="talk" aria-hidden="true" hidden></span>
-        <span class="name">键盘</span>
-      </button>
-      <button class="musician" data-track="drums" aria-pressed="false">
-        <canvas width="80" height="80" aria-hidden="true"></canvas>
-        <span class="talk" aria-hidden="true" hidden></span>
-        <span class="name">架子鼓</span>
-      </button>
-      <button class="musician" data-track="flute" aria-pressed="false">
-        <canvas width="80" height="80" aria-hidden="true"></canvas>
-        <span class="talk" aria-hidden="true" hidden></span>
-        <span class="name">竹笛</span>
-      </button>
-      <button class="musician" data-track="bass" aria-pressed="false">
-        <canvas width="80" height="80" aria-hidden="true"></canvas>
-        <span class="talk" aria-hidden="true" hidden></span>
-        <span class="name">贝斯</span>
-      </button>
-    </div>
-    <div class="controls">
-      <div class="actions">
-        <button class="arcade" id="play"><i class="play"></i><span>开始演出</span></button>
-        <button class="arcade" id="gift" aria-haspopup="dialog">
-          <canvas width="24" height="24" aria-hidden="true"></canvas><span>礼物 0/4</span>
+    <section id="intro" data-title="致黄瓜酱的 365 天">
+      <div class="opening">
+        <p class="eyebrow"><i class="spark"></i>2026 年度聊天记录报告</p>
+        <h1 aria-label="致黄瓜酱的 365 天">致黄瓜酱的<span class="year"><b>365</b>天<i class="spark"></i></span></h1>
+        <p class="lead">黄瓜酱，2026 年就要结束了。<br>留存的记录里，有你发来的 <strong>8,716</strong> 条消息。<br>一起翻翻这一年的回忆吧。</p>
+        <button class="primary" id="begin">开启回忆<i class="arrow"></i></button>
+      </div>
+    </section>
+
+    <section id="time" data-title="消息日历" hidden>
+      <div class="chapter split">
+        <div>
+          <p class="eyebrow">消息日历</p>
+          <h2>有 <em>3,249</em> 条消息<br>留在了七月</h2>
+          <p>在留存的记录中，7 月 2 日的消息最多。<br>那天的 <strong>227</strong> 条里，藏着云原神。</p>
+          <div class="chart" id="hours" aria-label="各时段留存消息数"></div>
+          <p class="small" id="hour-text" aria-live="polite"></p>
+        </div>
+        <div class="panel calendar">
+          <p class="row"><b id="month-name"></b><span id="month-total"></span></p>
+          <div class="chart" id="months" aria-label="选择月份"></div>
+          <div class="grid" id="days" aria-label="选择日期"></div>
+          <p class="small">颜色越暖，留存消息越多。点日期读回忆或祝福。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="phrases" data-title="年度口头禅" hidden>
+      <div class="chapter centered">
+        <p class="eyebrow">年度口头禅</p>
+        <h2>哪一句出现得最多？</h2>
+        <p>把留存的 8,716 条消息按整句来数，猜猜谁排第一。</p>
+        <div id="guesses" class="choices"></div>
+        <div class="ranking" id="phrase-ranks" hidden></div>
+        <p id="phrase-result" role="status"></p>
+      </div>
+    </section>
+
+    <section id="responses" data-title="最常用的回复" hidden>
+      <div class="chapter split">
+        <div>
+          <p class="eyebrow">最常用的回复</p>
+          <h2>只回一个字，<br>你会回什么<em>？</em></h2>
+          <p>导出记录里有 <strong>1,295</strong> 条标记为引用回复的消息。<br>按整句统计，排第一的连一个字都没用。</p>
+          <button id="ask" class="primary">看看你回了什么</button>
+        </div>
+        <div class="mystery" aria-hidden="true">?</div>
+        <div id="reply-ranks" class="ranking" hidden></div>
+      </div>
+    </section>
+
+    <section id="faces" data-title="表情大赏" hidden>
+      <div class="chapter centered">
+        <p class="eyebrow">表情大赏</p>
+        <h2>尖叫了 <em>426</em> 次</h2>
+        <p>这回拆开来数，每个表情都算一次。</p>
+        <div id="emoji-list"></div>
+        <p id="cucumber-count" role="status">等等，好像少了一个很重要的表情。</p>
+        <button class="primary" id="pour"><img src="../huanggua/fluent.png" alt="" width="30" height="30">黄瓜去哪儿了？</button>
+      </div>
+    </section>
+
+    <section id="laugh" data-title="绷不住指数" hidden>
+      <div class="chapter centered">
+        <p class="eyebrow">绷不住指数</p>
+        <h2>你今年到底绷住了吗？</h2>
+        <p>留存消息里，有 <strong>146</strong> 条带着「绷」字。<br>11 月 6 日还在说「每日绷住」，四天后就发了 7 条带「绷」的消息。</p>
+        <button class="spinner" id="spin" aria-label="连点头像，增加绷不住指数">
+          <img width="156" height="156" alt="黄瓜酱" src="../huanggua/avatar.jpg">
+          <span class="bubble" hidden>没绷住</span>
         </button>
+        <div class="meter"><i></i></div>
+        <p id="reaction" role="status">连点头像试试 · 0%</p>
       </div>
-      <div id="keyboard" role="group" aria-label="竹笛即兴演奏" hidden>
-        <button>A</button><button>S</button><button>D</button><button>F</button><button>G</button><button>H</button><button>J</button>
+    </section>
+
+    <section id="topics" data-title="兴趣星球" hidden>
+      <div class="chapter split">
+        <div>
+          <p class="eyebrow">兴趣星球</p>
+          <h2>群聊首席<br>音频工程师</h2>
+          <p>点一颗星球，听听当时的你怎么说。</p>
+          <div id="excerpt" aria-live="polite"></div>
+        </div>
+        <div class="orbit" role="group" aria-label="选择关键词"></div>
       </div>
-    </div>
+    </section>
+
+    <section id="snapshots" data-title="回忆拍立得" hidden>
+      <div class="chapter centered">
+        <p class="eyebrow">回忆拍立得</p>
+        <h2>给你留了个座</h2>
+        <p>12 月 5 日，你用两条消息摆了 <strong>47 + 46</strong> 把椅子。</p>
+        <div class="photos">
+          <button data-date="3-6"><span>🎸</span>急需一个鼓手<time>03.06</time></button>
+          <button class="seats" aria-haspopup="dialog"><span>💺</span>挑个座位吧<time>12.05</time></button>
+          <button data-date="7-11"><span><img width="100" height="100" src="../huanggua/noto.png" alt=""></span>摸摸黄瓜<time>07.11</time></button>
+        </div>
+        <button class="primary seats" aria-haspopup="dialog">看看这 93 把椅子<i class="arrow"></i></button>
+      </div>
+    </section>
+
+    <section id="identity" data-title="本人认证" hidden>
+      <div class="chapter centered">
+        <p class="eyebrow">黄瓜酱本人认证</p>
+        <h2>哪句是你亲口说的？</h2>
+        <p id="question"></p>
+        <div id="answers"></div>
+        <p id="feedback" role="status"></p>
+        <button class="primary" id="again" hidden>下一题</button>
+      </div>
+    </section>
+
+    <section id="capsule" data-title="时间胶囊" hidden>
+      <div class="chapter centered">
+        <p class="eyebrow">时间胶囊</p>
+        <h2>随机掉回那一天</h2>
+        <div class="panel" id="capsule-note" aria-live="polite"></div>
+        <button class="primary" id="draw">再抽一条回忆<i class="arrow"></i></button>
+      </div>
+    </section>
+
+    <section id="clouds" data-title="两朵云" hidden>
+      <div class="chapter centered">
+        <div id="portrait"><img alt="黄瓜酱" src="../huanggua/avatar.jpg"><i class="cloud"></i><i class="cloud"></i></div>
+        <h2>诶，云朵？</h2>
+        <div id="two-clouds"></div>
+        <p>隔了十天，你又发来一模一样的一句话。<br>不知道你爱不爱玩云原神，<br>但是我一眼就认出了是你。</p>
+      </div>
+    </section>
+
+    <section id="gift" data-title="给你的圣诞信" hidden>
+      <div class="chapter centered">
+        <div id="sealed">
+          <p class="eyebrow">2026 · 12 · 25</p>
+          <h2>黄瓜酱，你有一封信</h2>
+          <button class="envelope" aria-label="拆开圣诞信"><i></i></button>
+          <button id="unseal" class="primary">拆开圣诞信</button>
+        </div>
+        <div id="letter" hidden>
+          <article>
+            <time>2026.12.25</time>
+            <h2>黄瓜酱，</h2>
+            <p>亲爱的黄瓜酱，又是一年圣诞节。</p>
+            <p>隔着屏幕，我想起了我们的点点滴滴，每次开心的瞬间，每次我难过时你的陪伴。</p>
+            <p>这一年有 365 天。没能存下每一天的聊天，只存下了170多天。但是，这存下的170多天的聊天记录，是我会珍藏的、宝贵的回忆。</p>
+            <p>聊天记录或许会丢失，但认识你这件事，我还记得。我会一直记得，有一位特殊的亲爱的群友，叫黄老瓜。</p>
+            <strong>圣诞快乐，黄瓜酱。</strong>
+          </article>
+          <button class="primary" id="poster" aria-haspopup="dialog">生成纪念海报</button>
+        </div>
+      </div>
+    </section>
   </main>
-  <dialog id="keepsake" aria-labelledby="greeting">
-    <button id="close" aria-label="关闭" autofocus>×</button>
-    <article>
-      <h2 id="greeting">黄瓜酱，圣诞快乐！</h2>
-      <div id="letter"></div>
-      <div class="stub">
-        <canvas width="320" height="80" aria-label="没绷住乐队合影"></canvas>
-        <div>没绷住乐队 <time datetime="2026-12-25">2026.12.25</time></div>
-      </div>
-    </article>
-    <img id="preview" alt="黄瓜酱的圣诞专场纪念票" hidden>
-    <button id="save" class="arcade">保存纪念票</button>
-    <p id="save-status" role="status"></p>
+  <footer>
+    <button id="wish"><i class="spark"></i>轻点星星，翻看那一天</button>
+    <button id="method" aria-haspopup="dialog" hidden>统计说明</button>
+    <nav aria-label="报告翻页">
+      <span id="position" aria-live="polite">01</span><span class="track"><i></i></span>12
+      <button id="back" class="round" aria-label="上一页" hidden><i class="arrow"></i></button>
+      <button id="forward" class="round" aria-label="下一页" hidden><i class="arrow"></i></button>
+    </nav>
+  </footer>
+
+  <dialog id="contents" aria-labelledby="toc">
+    <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+    <h2 id="toc">回忆目录</h2>
+    <div id="chapters"></div>
+    <button class="about">统计说明</button>
   </dialog>
+  <dialog id="info" aria-labelledby="info-heading">
+    <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+    <h2 id="info-heading">统计说明</h2>
+    <p>这份报告来自 2026 年留存的 QQ 群聊文字。去掉 @ 提及和空消息后，留下黄瓜酱发出的 8,716 条，共 95,761 个非空白字符。日期按北京时间计算。</p>
+    <p>保存下来的记录并不完整。365 颗星代表 2026 年的每一天，日历的颜色只表示留存量。没有存下文字的日子，也有一份祝福。</p>
+    <p>口头禅按整条消息完全相同来数。回复只统计导出类型为引用回复的消息。每条含关键词的消息计一次，英文忽略大小写。表情按出现次数逐个计数。</p>
+  </dialog>
+  <dialog id="day" aria-labelledby="date-title">
+    <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+    <div id="day-card" aria-live="polite"></div>
+    <button class="primary" id="another">再摘一颗星<i class="arrow"></i></button>
+  </dialog>
+  <dialog id="theater" aria-labelledby="seat-title">
+    <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+    <h2 id="seat-title">黄瓜酱的 93 把椅子</h2>
+    <div id="chairs"></div>
+    <p id="ticket" role="status">点一把椅子，挑个喜欢的位置。</p>
+  </dialog>
+  <dialog id="souvenir" aria-label="年度纪念海报">
+    <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+    <img id="preview" alt="黄瓜酱的 2026 年聊天纪念海报" hidden>
+    <p id="save-status" role="status"></p>
+    <a class="primary" id="save" download="黄瓜酱的365天.png" hidden>保存海报</a>
+  </dialog>
+  <noscript>请开启 JavaScript，来翻阅黄瓜酱的 365 天。</noscript>
 </body>
 </html>
