@@ -10,7 +10,7 @@ hexo.extend.generator.register('home', function () {
 
   return [
     { path: 'index.html', layout: 'index' },
-    ...assets.map(path => ({
+    ...['CNAME', ...assets].map(path => ({
       path,
       data: () => createReadStream(join(root, path))
     }))
