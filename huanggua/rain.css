@@ -95,7 +95,7 @@ output { margin: 0 .12em; color: #0085e7; font-size: 1.2em; font-weight: 700; }
   width: var(--icon);
   height: var(--icon);
   border-radius: 50%;
-  background: white url('avatar.jpg') center/cover no-repeat;
+  background: white url('avatar.webp') center/cover no-repeat;
   box-shadow: 0 0 0 1px #162a430c;
 }
 .message span {

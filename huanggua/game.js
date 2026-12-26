@@ -1,9 +1,9 @@
-(() => {
-  'use strict';
+export function initGame(jumpScene) {
+  const directPlay = !jumpScene;
   const $ = (id) => document.getElementById(id);
   // 在桌面浏览器中用 ?mobile 预览窄屏操作布局。
   if (location.search === '?mobile' && window.self === window.top && innerWidth > 600) {
-    showJumpScene(false);
+    jumpScene.showJumpScene(false);
     const frame = document.createElement('iframe');
     frame.title = '黄瓜酱手机试玩';
     frame.src = location.pathname;
@@ -17,7 +17,6 @@
   }
 
   const darkMode = matchMedia('(prefers-color-scheme: dark)');
-  const directPlay = document.body.dataset.mode === 'game';
   const board = $('board'),
     ctx = board.getContext('2d'),
     field = $('field');
@@ -202,14 +201,14 @@
     game.inert = false;
     document.body.dataset.mode = 'home';
     document.title = '黄瓜酱~';
-    showJumpScene(true);
+    jumpScene.showJumpScene(true);
     $('chats').replaceChildren();
   }
   let practice = 0;
   function start(which = 0) {
     syncMobileLayout();
     practice = Number.isInteger(which) ? which : 0;
-    if (state === 'home') showJumpScene(false);
+    if (state === 'home') jumpScene?.showJumpScene(false);
     ++run;
     wake();
     soundIcon();
@@ -1029,4 +1028,4 @@
     }
   });
   if (directPlay) start();
-})();
+}

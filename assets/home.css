@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Noto Sans SC';
-  src: url('title.woff2') format('woff2');
+  src: url('/assets/title.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;
 }

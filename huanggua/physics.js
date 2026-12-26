@@ -1,5 +1,23 @@
+// Matter.js 使用传统脚本格式。让两个入口共享加载和失败重试逻辑。
+let loading;
+export function loadMatter() {
+  if (window.Matter) return Promise.resolve();
+  loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('./matter.min.js', import.meta.url);
+    script.onload = resolve;
+    script.onerror = () => {
+      loading = null;
+      script.remove();
+      reject(new Error('物理引擎加载失败'));
+    };
+    document.head.append(script);
+  });
+  return loading;
+}
+
 // 图片和刚体一同出生、一同移除，飞行途中不会更换表情。
-function createRain(sky, avatar, header, assetPath = '') {
+export function createRain(sky, avatar, header, assetPath = '') {
   const { Bodies, Body, Composite, Engine, Events } = Matter;
   const engine = Engine.create();
   const step = 1000 / 120;

@@ -17,8 +17,9 @@
   <link rel="icon" href="/huanggua/noto.png" type="image/png">
   <link rel="license" href="/huanggua/credits.txt">
   <link rel="preload" href="/assets/title.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/home.css?v=2">
-  <script defer src="/assets/home.js"></script>
+  <link rel="preload" href="/huanggua/avatar.webp" as="image" fetchpriority="high">
+  <style>
+<%- page.homeStyle %>  </style>
 </head>
 <body>
   <header>
@@ -48,7 +49,7 @@
     </div>
     <button type="button" class="mascot" aria-label="点一下黄瓜酱，让头像跳起来">
       <span class="spot"></span>
-      <span class="sticker"><img src="/huanggua/avatar.jpg" alt="" fetchpriority="high" width="640" height="640" draggable="false"></span>
+      <span class="sticker"><img src="/huanggua/avatar.webp" alt="" fetchpriority="high" width="640" height="640" draggable="false"></span>
       <span class="shout" aria-live="polite">我还能忍！</span>
       <img class="whole" src="/huanggua/fluent.png" width="256" height="256" alt="" draggable="false">
       <img class="sliced" src="/huanggua/noto.png" width="128" height="128" alt="" draggable="false">
@@ -67,5 +68,7 @@
     <p>想轻松玩一会儿？点击画面让黄瓜酱跳起来，看看天上会掉下什么。</p>
     <a class="action play" href="/huanggua/?play"><i class="triangle" aria-hidden="true"></i>开始游戏</a>
   </dialog>
+  <script>
+<%- page.homeScript %>  </script>
 </body>
 </html>

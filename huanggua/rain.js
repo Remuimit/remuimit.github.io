@@ -6,7 +6,25 @@ const shadow = document.querySelector('.shadow');
 const messages = document.querySelector('.messages');
 const score = document.querySelector('output');
 const pause = document.querySelector('.pause');
-const rain = createRain(sky, avatar, document.querySelector('header'));
+let rain;
+let burstPending = false;
+
+// 慢网下先允许聊天、跳跃和进入游戏。切回黄瓜雨时再按当前尺寸创建刚体。
+async function startRain() {
+  let physics;
+  try {
+    physics = await import('./physics.js?v=3');
+    await physics.loadMatter();
+  } catch {
+    // 网络恢复后，下一次跳跃或从游戏返回时重试。
+    return;
+  }
+  if (rain || scene.hidden) return;
+  rain = physics.createRain(sky, avatar, document.querySelector('header'));
+  rain.setPaused(scene.classList.contains('paused'));
+  if (burstPending) rain.burst();
+}
+startRain();
 
 // 模拟 QQ 消息，左右交替冒泡，固定保留最近十条。
 const lines = ['黄瓜酱~', '🥒', '黄瓜酱~ 🥒', '黄瓜酱~', '🥒🥒🥒', '黄瓜酱~'];
@@ -38,7 +56,11 @@ function jump() {
   if (scene.classList.contains('paused')) setPaused(false);
   score.value = ++jumps;
   for (const animation of jumpAnimations) animation.cancel();
-  rain.burst();
+  if (rain) rain.burst();
+  else {
+    burstPending = true;
+    startRain();
+  }
   const duration = 740;
   // 外层负责跳跃，内层头像的旋转在起跳和落地时都不会重置。
   const arc = avatar.animate([
@@ -59,7 +81,7 @@ function jump() {
 
 function setPaused(paused) {
   scene.classList.toggle('paused', paused);
-  rain.setPaused(paused);
+  rain?.setPaused(paused);
   pause.title = paused ? '继续' : '暂停';
   pause.setAttribute('aria-label', pause.title);
   for (const animation of jumpAnimations) {
@@ -81,10 +103,11 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
 
 // 切换到游戏时停止物理模拟，返回时恢复此前的暂停状态和跳跃进度。
 let pausedBeforeGame = false;
-function showJumpScene(visible) {
+export function showJumpScene(visible) {
   if (visible) {
     scene.hidden = false;
     setPaused(pausedBeforeGame);
+    if (!rain) startRain();
   } else {
     pausedBeforeGame = scene.classList.contains('paused');
     setPaused(true);

@@ -1,6 +1,5 @@
 import { archive, quiz } from './archive.js';
 import { createSky } from './sky.js';
-import { makePoster } from './poster.js';
 
 const $ = selector => document.querySelector(selector);
 const pages = [...document.querySelectorAll('main > section')];
@@ -168,18 +167,43 @@ for (const [face, count] of archive.emoji) {
   item.append(element('span', count + ' 次'));
   $('#emoji-list').append(item);
 }
+
+// 仅在进入表情章节时预热，封面和其他章节都无需等待物理引擎。
+async function prepareRain() {
+  const { loadMatter, createRain } = await import('../huanggua/physics.js?v=3');
+  await loadMatter();
+  return createRain;
+}
+
+const pour = $('#pour');
 let rain, stopTimer;
+let rainRequest = 0;
 function endRain() {
+  rainRequest++;
   clearTimeout(stopTimer);
   rain?.setPaused(true);
   $('#rain').classList.remove('show');
+  if (pour.disabled) {
+    pour.disabled = false;
+    pour.lastChild.textContent = '再来一场黄瓜雨';
+  }
 }
-$('#pour').onclick = () => {
+pour.onclick = async () => {
   $('#cucumber-count').textContent = '8,716 条留存消息里，🥒 一共出现了 0 次。现在补上！';
-  $('#pour').lastChild.textContent = '再来一场黄瓜雨';
-  if (reduced.matches) return;
+  if (reduced.matches) {
+    pour.lastChild.textContent = '再来一场黄瓜雨';
+    return;
+  }
+  const request = ++rainRequest;
+  pour.disabled = true;
+  pour.lastChild.textContent = '黄瓜雨加载中…';
+  const createRain = await prepareRain().catch(() => null);
+  if (request !== rainRequest) return;
+  pour.disabled = false;
+  pour.lastChild.textContent = createRain ? '再来一场黄瓜雨' : '加载失败，点此重试';
+  if (!createRain || reduced.matches) return;
   $('#rain').classList.add('show');
-  rain ??= window.createRain($('#rain'), $('#pour'), $('header'), '../huanggua/');
+  rain ??= createRain($('#rain'), pour, $('header'), '../huanggua/');
   rain.setPaused(false);
   clearTimeout(stopTimer);
   stopTimer = setTimeout(endRain, 6000);
@@ -309,6 +333,7 @@ $('#poster').onclick = async () => {
   if ($('#preview').src) return;
   $('#save-status').textContent = '正在把回忆装进海报…';
   try {
+    const { makePoster } = await import('./poster.js');
     const image = await makePoster($('#avatar'), $('#night'));
     $('#save').href = $('#preview').src = image;
     $('#preview').hidden = $('#save').hidden = false;
@@ -325,6 +350,7 @@ function go(index) {
   if (index < 0 || index >= pages.length) return;
   if (pages[current].id === 'faces') endRain();
   const section = pages[index];
+  if (section.id === 'faces' && !reduced.matches) prepareRain().catch(() => {});
   const cover = index === 0;
   const last = index === pages.length - 1;
   current = index;

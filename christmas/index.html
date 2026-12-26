@@ -10,21 +10,23 @@
   <meta property="og:description" content="今年的圣诞礼物，藏在这片星空里。">
   <meta property="og:image" content="https://huanggua.xin/christmas/night.webp">
   <link rel="icon" href="../huanggua/noto.png">
-  <link rel="preload" as="image" href="night.webp">
+  <link rel="stylesheet" href="report.css?v=2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="lettering.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="numbers.woff2">
-  <link rel="stylesheet" href="report.css">
-  <script defer src="../huanggua/matter.min.js"></script>
-  <script defer src="../huanggua/physics.js?v=2"></script>
-  <script type="module" src="report.js"></script>
+  <link rel="modulepreload" href="archive.js">
+  <link rel="modulepreload" href="sky.js">
+  <script type="module" src="report.js?v=2"></script>
 </head>
 <body class="cover">
-  <div class="scene" aria-hidden="true"><img id="night" src="night.webp" alt="" fetchpriority="high"></div>
+  <picture class="scene" aria-hidden="true">
+    <source type="image/avif" srcset="night.avif">
+    <img id="night" src="night.webp" alt="" fetchpriority="high">
+  </picture>
   <canvas id="stars" aria-hidden="true"></canvas>
   <div id="rain" aria-hidden="true"></div>
   <header>
     <a class="home" href="../" aria-label="返回黄瓜酱主页">
-      <img id="avatar" src="../huanggua/avatar.jpg" width="40" height="40" alt="">黄瓜酱
+      <img id="avatar" src="../huanggua/avatar.webp" width="40" height="40" alt="">黄瓜酱
     </a>
     <button class="menu" aria-haspopup="dialog" aria-controls="contents"><i aria-hidden="true"></i>目录</button>
   </header>
@@ -87,7 +89,7 @@
         <p>这回拆开来数，每个表情都算一次。</p>
         <div id="emoji-list"></div>
         <p id="cucumber-count" role="status">等等，好像少了一个很重要的表情。</p>
-        <button class="primary" id="pour"><img src="../huanggua/fluent.png" alt="" width="30" height="30">黄瓜去哪儿了？</button>
+        <button class="primary" id="pour"><img loading="lazy" src="../huanggua/fluent.png" alt="" width="30" height="30">黄瓜去哪儿了？</button>
       </div>
     </section>
 
@@ -97,7 +99,7 @@
         <h2>你今年到底绷住了吗？</h2>
         <p>留存消息里，有 <strong>146</strong> 条带着「绷」字。<br>11 月 6 日还在说「每日绷住」，四天后就发了 7 条带「绷」的消息。</p>
         <button class="spinner" id="spin" aria-label="连点头像，增加绷不住指数">
-          <img width="156" height="156" alt="黄瓜酱" src="../huanggua/avatar.jpg">
+          <img width="156" height="156" alt="黄瓜酱" src="../huanggua/avatar.webp">
           <span class="bubble" hidden>没绷住</span>
         </button>
         <div class="meter"><i></i></div>
@@ -125,7 +127,7 @@
         <div class="photos">
           <button data-date="3-6"><span>🎸</span>急需一个鼓手<time>03.06</time></button>
           <button class="seats" aria-haspopup="dialog"><span>💺</span>挑个座位吧<time>12.05</time></button>
-          <button data-date="7-11"><span><img width="100" height="100" src="../huanggua/noto.png" alt=""></span>摸摸黄瓜<time>07.11</time></button>
+          <button data-date="7-11"><span><img loading="lazy" width="100" height="100" src="../huanggua/noto.png" alt=""></span>摸摸黄瓜<time>07.11</time></button>
         </div>
         <button class="primary seats" aria-haspopup="dialog">看看这 93 把椅子<i class="arrow"></i></button>
       </div>
@@ -153,7 +155,7 @@
 
     <section id="clouds" data-title="两朵云" hidden>
       <div class="chapter centered">
-        <div id="portrait"><img alt="黄瓜酱" src="../huanggua/avatar.jpg"><i class="cloud"></i><i class="cloud"></i></div>
+        <div id="portrait"><img alt="黄瓜酱" src="../huanggua/avatar.webp"><i class="cloud"></i><i class="cloud"></i></div>
         <h2>诶，云朵？</h2>
         <div id="two-clouds"></div>
         <p>隔了十天，你又发来一模一样的一句话。<br>不知道你爱不爱玩云原神，<br>但是我一眼就认出了是你。</p>

@@ -366,7 +366,7 @@ body {
 .balloon img {
   width: 36px;
   height: 36px;
-  background: white url('avatar.jpg') center/cover;
+  background: white url('avatar.webp') center/cover;
   border-radius: 50%;
   box-shadow: 0 1px 3px #497ab030;
 }

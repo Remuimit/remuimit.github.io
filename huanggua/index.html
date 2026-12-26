@@ -10,18 +10,43 @@
   <meta name="description" content="黄瓜酱~ 轻触屏幕让头像跳跃，或挑战黄瓜弹幕生存游戏。">
   <link rel="icon" type="image/png" href="noto.png">
   <link rel="license" href="credits.txt">
+  <link rel="modulepreload" href="game.js?v=4">
+  <link rel="preload" href="avatar.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="fluent.png" as="image">
   <link rel="preload" href="vomit.png" as="image">
-  <link rel="stylesheet" href="rain.css?v=4">
-  <link rel="stylesheet" href="game.css?v=3">
-  <script defer src="matter.min.js"></script>
-  <script defer src="physics.js"></script>
-  <script defer src="rain.js?v=4"></script>
-  <script defer src="game.js?v=3"></script>
+  <script>
+    const playOnly = new URLSearchParams(location.search).has('play');
+    // 直达弹幕游戏时跳过黄瓜雨专用的代码和图片。
+    if (!playOnly) {
+      for (const [href, rel, as] of [
+        ['rain.js?v=5', 'modulepreload', 'script'],
+        ['physics.js?v=3', 'modulepreload', 'script'],
+        ['matter.min.js', 'preload', 'script'],
+        ['noto.png', 'preload', 'image'],
+        ['twemoji.png', 'preload', 'image']
+      ]) {
+        const link = document.createElement('link');
+        link.rel = rel;
+        link.as = as;
+        link.href = href;
+        document.head.append(link);
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="rain.css?v=5">
+  <link rel="stylesheet" href="game.css?v=4">
+  <script type="module">
+    const [game, jumpScene] = await Promise.all([
+      import('./game.js?v=4'),
+      playOnly ? null : import('./rain.js?v=5')
+    ]);
+    game.initGame(jumpScene);
+  </script>
 </head>
 <body data-mode="home">
   <script>
     // 在延迟加载的游戏脚本就绪前就显示对应场景，避免直达游戏时闪过黄瓜雨。
-    if (new URLSearchParams(location.search).has('play')) document.body.dataset.mode = 'game';
+    if (playOnly) document.body.dataset.mode = 'game';
   </script>
   <main id="original">
     <!-- 🥒 and 🤮: Microsoft Fluent Emoji, Google Noto Emoji and Twemoji
@@ -36,7 +61,7 @@
     <div class="stage">
       <span class="shadow"></span>
       <span class="jumper">
-        <span class="frame"><img id="face" src="avatar.jpg" alt="" width="640" height="640" draggable="false"></span>
+        <span class="frame"><img id="face" src="avatar.webp" alt="" width="640" height="640" fetchpriority="high" draggable="false"></span>
       </span>
     </div>
     <button id="start">
