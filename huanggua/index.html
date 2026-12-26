@@ -10,9 +10,10 @@
   <meta name="description" content="黄瓜酱~ 轻触屏幕让头像跳跃，或挑战黄瓜弹幕生存游戏。">
   <link rel="icon" type="image/png" href="noto.png">
   <link rel="license" href="credits.txt">
-  <link rel="modulepreload" href="game.js?v=5">
-  <link rel="modulepreload" href="spells.js?v=1">
-  <link rel="modulepreload" href="paint.js?v=1">
+  <link rel="modulepreload" href="game.js?v=6">
+  <link rel="modulepreload" href="spells.js?v=2">
+  <link rel="modulepreload" href="waves.js?v=1">
+  <link rel="modulepreload" href="paint.js?v=2">
   <link rel="preload" href="avatar.webp" as="image" fetchpriority="high">
   <script>
     const playOnly = new URLSearchParams(location.search).has('play');
@@ -42,10 +43,10 @@
     }
   </script>
   <link rel="stylesheet" href="rain.css?v=5">
-  <link rel="stylesheet" href="game.css?v=5">
+  <link rel="stylesheet" href="game.css?v=6">
   <script type="module">
     const [game, jumpScene] = await Promise.all([
-      import('./game.js?v=5'),
+      import('./game.js?v=6'),
       playOnly ? null : import('./rain.js?v=5')
     ]);
     game.initGame(jumpScene);
@@ -160,7 +161,7 @@
       <div id="intro">
         <div id="announcement" role="status"></div>
         <button id="begin" class="primary">开始挑战</button>
-        <button id="training">符卡练习</button>
+        <button id="training">分段练习</button>
       </div>
       <div id="status"></div>
     </div>

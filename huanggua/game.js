@@ -1,6 +1,9 @@
-import { WIDTH, CORE, GRAZE, DURATION, spells, shots, advanceShot, distanceToShot } from './spells.js?v=1';
-import { createPainter } from './paint.js?v=1';
+import { WIDTH, CORE, GRAZE, DURATION, spells, shots, advanceShot, distanceToShot } from './spells.js?v=2';
+import { WAVE_DURATION, waves, waveShots, createWave, fireWave, advanceWaveShot } from './waves.js?v=1';
+import { createPainter } from './paint.js?v=2';
 
+const phases = [...waves, ...spells];
+const shapes = { ...waveShots, ...shots };
 const HIT_DAMAGE = 25;
 const MILK_CHANCE = .1;
 const MILK_HEAL = 20;
@@ -35,10 +38,10 @@ export function initGame(jumpScene) {
   const keys = new Set();
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
-  const player = { x: WIDTH / 2, y: 0, tx: WIDTH / 2, ty: 0 };
+  const player = { x: WIDTH / 2, y: 0, tx: WIDTH / 2, ty: 0, spin: 0 };
   const boss = { x: WIDTH / 2, y: 122 };
   const pickups = ['反胃值 −' + MILK_HEAL + '%', '冰冻 5 秒', '全屏清除', '双倍躲避 8 秒'];
-  let height = 640;
+  let height = 640, fieldTop = 0;
   let mobile, paint, audio, drag, prevTap;
   let state = 'home';
   let waiting = false;
@@ -51,7 +54,7 @@ export function initGame(jumpScene) {
   let blocked = false;
   let focusLocked = false;
   let practice = null;
-  let stage, cardIndex, round, spell, elapsed, survival, attackTime, nextAttack, volley;
+  let phaseIndex, round, phase, wave, duration, elapsed, survival, attackTime, nextAttack, volley;
   let dodged, grazes, uses, captures, eligible, gut, cd, inv, ice, double, flash, ring, clearRadius;
   let giftAt, toastUntil, ending, nearby;
   let chatIndex;
@@ -69,6 +72,7 @@ export function initGame(jumpScene) {
     if (!board.clientWidth || !board.clientHeight) return;
     const oldHeight = height;
     height = WIDTH * board.clientHeight / board.clientWidth;
+    fieldTop = height * .076;
     const scale = Math.min(2, window.devicePixelRatio || 1);
     board.width = Math.round(board.clientWidth * scale);
     board.height = Math.round(board.clientHeight * scale);
@@ -204,7 +208,7 @@ export function initGame(jumpScene) {
   }
   function showOpening() {
     const controls = mobile ? '滑动走位 · 轻点低速 · 双击清弹' : '鼠标或方向键移动 · 按住 Shift 低速 · 空格清弹';
-    announce('守住中心红点', controls, '', Infinity);
+    announce('守住中心红点', controls, '四波道中 · 关底六张符卡', Infinity);
   }
 
   // 延续黄瓜雨的 QQ 气泡，聊天只出现在战场外。
@@ -220,32 +224,42 @@ export function initGame(jumpScene) {
     if (chats.children.length > 5) chats.firstElementChild.remove();
   }
 
-  const stamps = spells.map(card => {
-    const stamp = document.createElement('li');
-    stamp.textContent = card.name[0];
-    stamp.title = card.name;
-    $('stamps').append(stamp);
-    return stamp;
-  });
-  function loadCard(index) {
-    stage = index;
-    cardIndex = stage % spells.length;
-    round = Math.floor(stage / spells.length) + 1;
-    spell = spells[cardIndex];
-    elapsed = attackTime = nextAttack = volley = 0;
+  function loadPhase(index, offset = 0) {
+    phaseIndex = index;
+    phase = phases[index];
+    wave = index < waves.length ? createWave(index, round) : null;
+    duration = wave ? WAVE_DURATION : DURATION;
+    elapsed = offset;
+    attackTime = nextAttack = volley = 0;
     bullets = [];
-    eligible = true;
+    nearby = false;
+    eligible = !wave;
     boss.x = WIDTH / 2;
-    if (cardIndex === 0 || practice !== null) {
-      for (const stamp of stamps) stamp.className = '';
+    player.y = Math.max(player.y, movementTop());
+    player.ty = Math.max(player.ty, movementTop());
+
+    const group = wave ? waves : spells;
+    const position = wave ? index : index - waves.length;
+    const label = wave ? '道中' : '关底';
+    const stamps = $('stamps');
+    if (position === 0 || practice !== null) {
+      stamps.setAttribute('aria-label', wave ? '道中进度' : '关底符卡收取记录');
+      stamps.replaceChildren(...group.map(entry => {
+        const stamp = document.createElement('li');
+        stamp.textContent = entry.mark || entry.name[0];
+        stamp.title = entry.name;
+        return stamp;
+      }));
     }
-    stamps[cardIndex].className = 'active';
-    game.style.setProperty('--accent', spell.color);
-    field.style.setProperty('--aura', spell.color + '29');
-    put('wave', (practice !== null ? '练习 ' : '符卡 ') + String(cardIndex + 1).padStart(2, '0'));
-    put('spell-name', spell.name);
-    put('round', practice !== null ? '单卡练习' : '第 ' + round + ' 轮');
-    put('hint', spell.hint);
+    stamps.children[position].className = 'active';
+    game.dataset.phase = wave ? 'wave' : 'boss';
+    game.style.setProperty('--accent', phase.color);
+    field.style.setProperty('--aura', phase.color + '29');
+    put('wave', (practice !== null ? '练习' : label) + ' ' + (position + 1) + '/' + group.length);
+    put('spell-name', phase.name);
+    put('round', practice !== null ? label + '练习' : '第 ' + round + ' 轮 · ' + label);
+    put('hint', phase.hint);
+    if (wave) put('eligibility', practice !== null ? '单波练习' : '下一波 · ' + (waves[index + 1]?.name || '关底符卡'));
   }
 
   function start(which = null, showTitle = false) {
@@ -260,7 +274,9 @@ export function initGame(jumpScene) {
     resize();
     inputsOff();
     player.x = player.tx = WIDTH / 2;
-    player.y = player.ty = height * .8;
+    const startY = showTitle || which >= waves.length ? .82 : mobile ? .63 : .71;
+    player.y = player.ty = height * startY;
+    player.spin = 0;
     focusLocked = nearby = false;
     items = [];
     fx = [];
@@ -269,9 +285,10 @@ export function initGame(jumpScene) {
     for (let i = 0; i < 4; i++) chat();
     survival = dodged = grazes = uses = captures = 0;
     gut = cd = inv = ice = double = flash = ring = clearRadius = 0;
-    giftAt = 7;
+    giftAt = 6;
     practice = which;
-    loadCard(practice ?? 0);
+    round = 1;
+    loadPhase(practice ?? 0);
     music.pause();
     if (music.readyState) music.currentTime = 0;
     state = 'playing';
@@ -279,15 +296,15 @@ export function initGame(jumpScene) {
     if (waiting) {
       showOpening();
       audioControls();
-    } else beginCard();
+    } else beginPhase();
     hud();
     last = performance.now();
     loop(++run);
   }
-  function beginCard() {
+  function beginPhase() {
     wake();
     playMusic();
-    announce(spell.name, spell.hint, practice !== null ? '符卡练习' : '第 ' + round + ' 轮', 1.18);
+    announce(phase.name, phase.hint, $('round').textContent, 1.18);
     sound(440, 660);
     sound(660, 880, .18, 'sine', .12);
   }
@@ -296,7 +313,7 @@ export function initGame(jumpScene) {
     waiting = false;
     prevTap = null;
     last = performance.now();
-    beginCard();
+    beginPhase();
     hud();
   }
   $('start').onclick = () => start();
@@ -309,14 +326,14 @@ export function initGame(jumpScene) {
 
   function hud() {
     put('seconds', survival.toFixed(1));
-    put('record', practice !== null ? '单卡练习' : '最佳 ' + best.toFixed(1) + 's');
-    put('remaining', Math.max(0, DURATION - elapsed).toFixed(1));
-    $('duration').style.transform = 'scaleX(' + Math.max(0, 1 - elapsed / DURATION) + ')';
+    put('record', practice !== null ? '练习中' : '最佳 ' + best.toFixed(1) + 's');
+    put('remaining', Math.max(0, duration - elapsed).toFixed(1));
+    $('duration').style.transform = 'scaleX(' + Math.max(0, 1 - elapsed / duration) + ')';
     put('level', gut + '%');
     put('count', dodged);
     put('graze', grazes);
     put('captured', captures);
-    put('eligibility', eligible ? '可收取' : '已破卡');
+    if (!wave) put('eligibility', eligible ? '可收取' : '已破卡');
     put('mood', gut < 30 ? '😐' : gut < 60 ? '😰' : gut < 90 ? '🤢' : '🤮');
     $('fill').style.width = gut + '%';
     $('fill').style.backgroundColor = gut < 40 ? '#21c99d' : gut < 70 ? '#ffb22f' : '#ff5266';
@@ -328,7 +345,7 @@ export function initGame(jumpScene) {
     put('ready', cd > 0 ? Math.max(.1, cd).toFixed(1) + 's' : '冲击波');
     put('tip', mobile ? '双击场地' : 'Space');
     put('status', [ice > 0 ? '冰冻 ' + Math.ceil(ice) + 's' : '', double > 0 ? '×2 ' + Math.ceil(double) + 's' : '',
-      mobile && !eligible ? '已破卡' : ''].filter(Boolean).join('  ·  '));
+      mobile && !wave && !eligible ? '已破卡' : ''].filter(Boolean).join('  ·  '));
   }
 
   function pop(x, y, text, color = '#b9fff0') {
@@ -345,11 +362,11 @@ export function initGame(jumpScene) {
     }
   }
   function clearArea(full) {
-    const radius = 168;
+    const radius = wave ? 230 : 168;
     bullets = bullets.filter(b => {
       if (!full && Math.hypot(b.x - player.x, b.y - player.y) > radius) return true;
       if (b.seen) {
-        sparks(b.x, b.y, 2, shots[b.kind].color);
+        sparks(b.x, b.y, 2, shapes[b.kind].color);
         dodged += double > 0 ? 2 : 1;
       }
       return false;
@@ -370,8 +387,8 @@ export function initGame(jumpScene) {
   $('blast').onclick = blast;
   function gift() {
     const kind = Math.random() < MILK_CHANCE ? 0 : Math.floor(rand(1, pickups.length));
-    items.push({ x: rand(36, WIDTH - 36), y: 60, kind });
-    giftAt = survival + rand(7, 10);
+    items.push({ x: rand(36, WIDTH - 36), y: wave ? fieldTop - 23 : 60, kind });
+    giftAt = survival + (wave ? rand(5, 7) : rand(7, 10));
   }
   function collect(item) {
     if (item.kind === 0) gut = Math.max(0, gut - MILK_HEAL);
@@ -387,7 +404,7 @@ export function initGame(jumpScene) {
     gut = Math.min(100, gut + HIT_DAMAGE);
     eligible = false;
     flash = reduce.matches ? 0 : .38;
-    inv = .95;
+    inv = wave ? 1.1 : .95;
     pop(player.x, player.y - 32, '+' + HIT_DAMAGE + '%', '#ff92a7');
     sparks(b.x, b.y, 12, '#ff6371');
     sound(255, 77, .22, 'triangle');
@@ -404,34 +421,44 @@ export function initGame(jumpScene) {
     }
   }
 
-  // 先约束移动速度，再用短时间步计算判定，快速横移也不能穿过弹墙。
+  function movementTop() {
+    if (!wave) return 184;
+    return fieldTop + (wave.index === 3 ? 92 : 26);
+  }
+
+  // 道中保留原来的鼠标跟随手感，按低速键时与关底共用精细移动。
   function move(dt) {
     const ax = Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'));
     const ay = Number(keys.has('ArrowDown') || keys.has('KeyS')) - Number(keys.has('ArrowUp') || keys.has('KeyW'));
     const keyboard = ax || ay;
-    const speed = focused() ? 123 : keyboard ? 315 : 515;
+    const speed = focused() ? 123 : wave ? 330 : keyboard ? 315 : 515;
     const step = speed * dt;
     if (keyboard) {
       player.tx = player.x + ax * step;
       player.ty = player.y + ay * step;
     }
-    player.tx = clamp(player.tx, 10, WIDTH - 10);
-    player.ty = clamp(player.ty, 184, height - 12);
+    const edge = wave ? 26 : 10;
+    player.tx = clamp(player.tx, edge, WIDTH - edge);
+    player.ty = clamp(player.ty, movementTop(), height - (wave ? 26 : 12));
     const dx = player.tx - player.x;
     const dy = player.ty - player.y;
-    const fraction = Math.min(1, step / (Math.hypot(dx, dy) || 1));
+    const fraction = wave && !keyboard && !focused()
+      ? 1 - Math.exp(-(mobile ? 43 : 26) * dt)
+      : Math.min(1, step / (Math.hypot(dx, dy) || 1));
     player.x += dx * fraction;
     player.y += dy * fraction;
+    player.spin += dt * (wave ? .92 + gut * .048 : .64 + gut * .012);
     if (keyboard) {
       player.tx = player.x;
       player.ty = player.y;
     }
   }
 
-  function nextCard() {
-    const result = eligible ? '符卡收取' : '符卡突破';
-    stamps[cardIndex].className = eligible ? 'collected' : 'missed';
-    if (eligible) captures++;
+  // 只清除上一段的弹幕。道具、反胃值、技能冷却和成绩贯穿整局。
+  function nextPhase() {
+    const captured = !wave && eligible;
+    $('stamps').querySelector('.active').className = wave || captured ? 'collected' : 'missed';
+    if (captured) captures++;
     bullets = [];
     sound(500, 800, .25);
     sound(700, 1100, .2, 'sine', .16);
@@ -439,36 +466,50 @@ export function initGame(jumpScene) {
       finish(true);
       return;
     }
-    const previousName = spell.name;
-    loadCard(stage + 1);
-    inv = Math.max(inv, 1.1);
-    announce(spell.name, spell.hint, result + ' · ' + previousName, 1.55);
+    const next = (phaseIndex + 1) % phases.length;
+    let result = '道中 · 第 ' + (next + 1) + ' 波';
+    if (next === waves.length) result = '道中通过 · 关底登场';
+    if (!wave) result = (captured ? '符卡收取' : '符卡突破') + ' · ' + phase.name;
+    if (next === 0) {
+      round++;
+      result = '关底通过 · 第 ' + round + ' 轮道中';
+    }
+    loadPhase(next, Math.max(0, elapsed - duration));
+    inv = Math.max(inv, wave ? 1.45 : 1.1);
+    announce(phase.name, phase.hint, result, 1.45);
     hud();
   }
 
-  // 冰冻同时降低发射频率和飞行速度，避免解冻后子弹挤成一堵墙。
   function barrage(dt) {
-    const pace = Math.min(1.75, 1 + (round - 1) * .14);
-    const step = dt * pace * (ice > 0 ? .42 : 1);
-    attackTime += step;
-    boss.x = WIDTH / 2 + spell.sway * Math.sin(attackTime * .91);
-    if (attackTime >= nextAttack) {
-      spell.fire(bullets, boss, player, volley++);
-      nextAttack += spell.interval;
+    let step;
+    if (wave) {
+      step = dt * (ice > 0 ? .38 : 1);
+      fireWave(wave, bullets, player, boss, fieldTop, height, elapsed);
+    } else {
+      // 关底冰冻同时减缓发射和飞行，避免解冻后弹幕堆成墙。
+      const pace = Math.min(1.75, 1 + (round - 1) * .14);
+      step = dt * pace * (ice > 0 ? .42 : 1);
+      attackTime += step;
+      boss.x = WIDTH / 2 + phase.sway * Math.sin(attackTime * .91);
+      if (attackTime >= nextAttack) {
+        phase.fire(bullets, boss, player, volley++);
+        nextAttack += phase.interval;
+      }
     }
     const children = [];
     nearby = false;
     for (const b of bullets) {
-      advanceShot(b, step, children);
+      if (wave) advanceWaveShot(b, step, player);
+      else advanceShot(b, step, children);
       if (b.gone) continue;
-      if (b.x < -31 || b.x > WIDTH + 31 || b.y < -30 || b.y > height + 31 || b.age > 10) {
+      if (b.x < -42 || b.x > WIDTH + 42 || b.y < fieldTop - 42 || b.y > height + 42 || b.age > 12) {
         b.gone = true;
         if (b.seen) dodged += double > 0 ? 2 : 1;
         continue;
       }
-      if (b.x > 0 && b.x < WIDTH && b.y > height * .076 && b.y < height) b.seen = true;
+      if (b.x > 0 && b.x < WIDTH && b.y > fieldTop && b.y < height) b.seen = true;
       if (Math.abs(player.x - b.x) > 55 || Math.abs(player.y - b.y) > 55) continue;
-      const distance = distanceToShot(b, player);
+      const distance = distanceToShot(b, player, shapes[b.kind]);
       if (distance < 28) nearby = true;
       if (inv > 0) continue;
       if (distance <= CORE) {
@@ -508,17 +549,17 @@ export function initGame(jumpScene) {
     inv = Math.max(0, inv - dt);
     ice = Math.max(0, ice - dt);
     double = Math.max(0, double - dt);
-    if (elapsed >= DURATION) {
-      nextCard();
+    if (duration - elapsed < 1e-8) {
+      nextPhase();
       return;
     }
     move(dt);
-    if (elapsed > 1.2) barrage(dt);
+    if (wave || elapsed > 1.2) barrage(dt);
     if (state === 'ending') return;
     if (survival >= giftAt) gift();
     for (const item of items) {
-      item.y += dt * 115;
-      if (Math.hypot(player.x - item.x, player.y - item.y) < 34) {
+      item.y += dt * (wave ? 98 : 115);
+      if (Math.hypot(player.x - item.x, player.y - item.y) < (wave ? 37 : 34)) {
         collect(item);
         item.gone = true;
       }
@@ -527,8 +568,8 @@ export function initGame(jumpScene) {
   }
 
   function render() {
-    paint({ boss, player, bullets, items, fx, height, spell, inv, ring, clearRadius, flash, gut, ice, nearby,
-      time: waiting ? performance.now() / 1000 : survival, focused: focused(), twins: cardIndex === 1, preview: waiting });
+    paint({ boss, player, bullets, items, fx, height, fieldTop, phase, wave, elapsed, inv, ring, clearRadius, flash, gut, ice, nearby,
+      time: waiting ? performance.now() / 1000 : survival, focused: focused(), twins: phase === spells[1], preview: waiting });
   }
   function loop(id) {
     if (id !== run || (state !== 'playing' && state !== 'ending')) return;
@@ -566,6 +607,10 @@ export function initGame(jumpScene) {
   }
 
   const returnLabel = directPlay ? '返回主页' : '返回黄瓜雨';
+  function practiceChoices(group, offset) {
+    return group.map((entry, i) => '<button class="select" data-phase="' + (offset + i) + '">' + entry.name + '</button>').join('');
+  }
+
   function pause(training = false) {
     if (state !== 'playing') return;
     state = 'paused';
@@ -574,7 +619,6 @@ export function initGame(jumpScene) {
     hud();
     ++run;
     const controls = mobile ? '滑动移动，点击低速切换，双击场地或用第二指轻点清弹。' : '鼠标、方向键或 WASD 移动，按住 Shift 低速，空格清弹。';
-    const choices = spells.map((card, i) => '<button class="select" data-wave="' + i + '">' + card.name + '</button>').join('');
     const rules = '<p>' + controls + '头像中心的红点碰到弹幕才会受伤。贴近弹幕可擦弹，每颗计一次。</p>' +
       '<details><summary>道具与伤害</summary>' +
       '<div class="pickup"><i>🥒</i>每次中弹 +' + HIT_DAMAGE + '%，满 100% 出局</div>' +
@@ -582,14 +626,16 @@ export function initGame(jumpScene) {
       '<div class="pickup"><i>🧊</i>弹幕减速 5 秒</div>' +
       '<div class="pickup"><i>🤮</i>全屏清弹，仍可收取符卡</div>' +
       '<div class="pickup"><i>×2</i>躲避计数翻倍 8 秒</div></details>';
-    const status = training ? '选择一张符卡，单独挑战 ' + DURATION + ' 秒' : spell.name + ' · ' + survival.toFixed(1) + ' 秒' + (practice !== null ? '（练习）' : '');
+    const status = training ? '任选一波道中或一张关底符卡' : phase.name + ' · ' + survival.toFixed(1) + ' 秒' + (practice !== null ? '（练习）' : '');
     const menu = '<strong>' + status + '</strong>' + (training ? '' : rules) +
-      '<p>每张符卡 ' + DURATION + ' 秒，无伤且未主动使用冲击波即可收取。</p>' +
-      '<div class="practice">' + (waiting ? '单卡练习不计入最佳纪录' : '切换至练习将结束本局，练习不计纪录') + '<div>' + choices + '</div></div>';
+      '<p>闯过四波道中后挑战关底。每张符卡无伤且未主动使用冲击波即可收取。</p>' +
+      '<div class="practice">道中 · 每波 ' + WAVE_DURATION + ' 秒<div>' + practiceChoices(waves, 0) + '</div></div>' +
+      '<div class="practice">关底 · 每张符卡 ' + DURATION + ' 秒<div>' + practiceChoices(spells, waves.length) + '</div></div>' +
+      '<small>' + (waiting ? '练习不计入最佳纪录' : '切换至练习将结束本局，练习不计纪录') + '</small>';
     const actions = [[training ? '返回挑战' : '继续游戏', resume], [returnLabel, home]];
     if (!training) actions.push(['重新开始', () => start(practice)]);
-    dialog(training ? '符卡练习' : '暂停一下', menu, actions);
-    for (const button of document.querySelectorAll('.select')) button.onclick = () => start(Number(button.dataset.wave));
+    dialog(training ? '分段练习' : '暂停一下', menu, actions);
+    for (const button of document.querySelectorAll('.select')) button.onclick = () => start(Number(button.dataset.phase));
   }
   function resume() {
     state = 'playing';
@@ -614,12 +660,15 @@ export function initGame(jumpScene) {
       best = survival;
       remember('hg-best-v1', best);
     }
-    const title = cleared ? (eligible ? '符卡收取！' : '练习通过！') : '黄瓜酱吐了！';
-    const result = training ? '单卡练习 · 不计入纪录' : (fresh ? '刷新纪录！' : '个人最佳 ') + best.toFixed(1) + ' 秒';
-    const share = (training ? '【练习】' : '') + '我在《黄瓜酱的极限忍耐》里坚持了 ' + survival.toFixed(1) +
-      ' 秒，挑战到 ' + spell.name + '，擦弹 ' + grazes + ' 次，收取 ' + captures + ' 张符卡！';
+    const title = cleared ? (!wave && eligible ? '符卡收取！' : '练习通过！') : '黄瓜酱吐了！';
+    const result = training ? '练习模式 · 不计入纪录' : (fresh ? '刷新纪录！' : '个人最佳 ') + best.toFixed(1) + ' 秒';
+    const ranks = ['反胃新手', '黄瓜幸存者', '闪避高手', '巨瓜挑战者', '瓜田传说'];
+    const rank = ranks[Math.min(ranks.length - 1, Math.floor(survival / WAVE_DURATION))];
+    const reached = (wave ? '道中 · ' : '关底 · ') + phase.name;
+    const share = '我在《黄瓜酱的极限忍耐》里坚持了 ' + survival.toFixed(1) +
+      ' 秒，挑战到 ' + reached + '，躲过 ' + dodged + ' 颗弹幕，擦弹 ' + grazes + ' 次，收取 ' + captures + ' 张符卡，获得称号「' + rank + '」！';
     const summary = '<img class="resultpic" alt="黄瓜酱" src="avatar.webp"><div class="big">' + survival.toFixed(1) +
-      ' <small>秒</small></div><strong>' + result + '</strong><p class="badge">' + spell.name + '</p>' +
+      ' <small>秒</small></div><strong>' + result + '</strong><p class="badge">' + (training ? '' : '「' + rank + '」<br>') + reached + '</p>' +
       '<p>擦弹 ' + grazes + ' 次　躲避 ' + dodged + ' 颗<br>收取 ' + captures + ' 张符卡　释放 ' + uses + ' 次冲击波</p>';
     const buttons = [[training ? '再练一次' : '再忍一次', () => start(practice)], [returnLabel, home]];
     if (training) buttons.push(['正式挑战', () => start()]);

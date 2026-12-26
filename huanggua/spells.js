@@ -20,10 +20,10 @@ export const shots = {
   bud:     { color: '#ffa1cf', radius: 8, half: 0 }
 };
 
-export function distanceToShot(b, player) {
+export function distanceToShot(b, player, shape = shots[b.kind]) {
   const dx = player.x - b.x;
   const dy = player.y - b.y;
-  const { half, radius } = shots[b.kind];
+  const { half, radius } = shape;
   if (!half) return Math.hypot(dx, dy) - radius;
   const offset = Math.max(-half, Math.min(half, dx * b.cos + dy * b.sin));
   return Math.hypot(dx - offset * b.cos, dy - offset * b.sin) - radius;
