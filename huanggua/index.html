@@ -10,18 +10,26 @@
   <meta name="description" content="黄瓜酱~ 轻触屏幕让头像跳跃，或挑战黄瓜弹幕生存游戏。">
   <link rel="icon" type="image/png" href="noto.png">
   <link rel="license" href="credits.txt">
-  <link rel="modulepreload" href="game.js?v=4">
+  <link rel="modulepreload" href="game.js?v=5">
+  <link rel="modulepreload" href="spells.js?v=1">
+  <link rel="modulepreload" href="paint.js?v=1">
   <link rel="preload" href="avatar.webp" as="image" fetchpriority="high">
-  <link rel="preload" href="fluent.png" as="image">
-  <link rel="preload" href="vomit.png" as="image">
   <script>
     const playOnly = new URLSearchParams(location.search).has('play');
     // 直达弹幕游戏时跳过黄瓜雨专用的代码和图片。
-    if (!playOnly) {
+    if (playOnly) {
+      const boss = document.createElement('link');
+      boss.rel = 'preload';
+      boss.as = 'image';
+      boss.href = 'boss.jpg';
+      document.head.append(boss);
+    } else {
       for (const [href, rel, as] of [
         ['rain.js?v=5', 'modulepreload', 'script'],
         ['physics.js?v=3', 'modulepreload', 'script'],
         ['matter.min.js', 'preload', 'script'],
+        ['fluent.png', 'preload', 'image'],
+        ['vomit.png', 'preload', 'image'],
         ['noto.png', 'preload', 'image'],
         ['twemoji.png', 'preload', 'image']
       ]) {
@@ -34,10 +42,10 @@
     }
   </script>
   <link rel="stylesheet" href="rain.css?v=5">
-  <link rel="stylesheet" href="game.css?v=4">
+  <link rel="stylesheet" href="game.css?v=5">
   <script type="module">
     const [game, jumpScene] = await Promise.all([
-      import('./game.js?v=4'),
+      import('./game.js?v=5'),
       playOnly ? null : import('./rain.js?v=5')
     ]);
     game.initGame(jumpScene);
@@ -96,9 +104,17 @@
         <circle cx="12" cy="14" r="8" />
         <path d="M12 10v4l3 1m-5-13h4m-2 0v3m6 3 2-2" />
       </symbol>
+      <symbol id="note" viewBox="0 0 24 24">
+        <path d="M9 17V5l12-2v12M9 9l12-2"/>
+        <ellipse cx="6" cy="17.8" rx="3.2" ry="2.5"/><ellipse cx="18" cy="15.8" rx="3.2" ry="2.5"/>
+      </symbol>
+      <symbol id="aim" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
+        <path d="M12 1v5m0 12v5M1 12h5m12 0h5"/>
+      </symbol>
     </defs>
   </svg>
-  <div id="sky">
+  <div id="sky" aria-hidden="true">
     <div id="rays"></div>
     <div class="dots"></div>
     <svg class="land" viewBox="0 0 1500 360" preserveAspectRatio="none" aria-hidden="true">
@@ -127,43 +143,73 @@
         d="M0 291Q52 238 104 310Q141 266 183 320Q217 302 262 360H0ZM1500 293Q1454 225 1399 299Q1328 274 1314 337Q1261 304 1223 360H1500Z"
       />
     </svg>
+    <div class="pickle whole"></div>
+    <div class="pickle sliced"></div>
+    <div class="pickle side"></div>
   </div>
   <div id="game" hidden>
     <div id="chats" aria-hidden="true"></div>
     <div id="field">
-      <canvas id="board" aria-label="黄瓜弹幕，移动头像躲避黄瓜"></canvas>
-      <div id="intro"></div>
+      <canvas id="board" aria-label="移动头像，让中心红点避开黄瓜弹幕"></canvas>
+      <div class="spell-bar">
+        <div id="wave"></div>
+        <strong id="spell-name"></strong>
+        <b id="remaining"></b>
+        <div class="progress"><i id="duration"></i></div>
+      </div>
+      <div id="intro">
+        <div id="announcement" role="status"></div>
+        <button id="begin" class="primary">开始挑战</button>
+        <button id="training">符卡练习</button>
+      </div>
       <div id="status"></div>
     </div>
-    <div id="hud">
-      <div class="row">
-        <strong id="time"
-          ><svg><use href="#clock" /></svg><span id="seconds">0.0</span><small>s</small></strong
-        >
-        <div id="wave"></div>
-        <button class="round" id="audio" aria-label="关闭声音">
-          <svg><use href="#sound" /></svg></button
-        ><button class="round" id="stop" aria-label="暂停">
-          <svg><use href="#pause" /></svg>
+    <aside id="panel" aria-label="对局信息">
+      <div id="hud">
+        <div class="heading">
+          <h2><small>黄瓜酱的</small>极限忍耐</h2>
+          <div class="switches">
+            <button class="round" id="audio" aria-label="关闭声音"><svg><use href="#sound" /></svg></button>
+            <button class="round" id="stop" aria-label="暂停" title="暂停 · Esc"><svg><use href="#pause" /></svg></button>
+          </div>
+        </div>
+        <div class="timer">
+          <strong id="time"><svg><use href="#clock" /></svg><span id="seconds">0.0</span><small>s</small></strong>
+          <span id="record"></span>
+        </div>
+        <div class="meter">
+          <span id="mood">😐</span>反胃值
+          <div class="track"><div id="fill"></div></div>
+          <b id="level">0%</b>
+        </div>
+        <div class="totals">
+          <div>擦弹 <b id="graze">0</b></div>
+          <div>躲避 <b id="count">0</b></div>
+          <div>收取 <b id="captured">0</b></div>
+        </div>
+      </div>
+      <div id="collection">
+        <div class="collection-head"><span id="round"></span><b id="eligibility"></b></div>
+        <ol id="stamps" aria-label="本轮符卡收取记录"></ol>
+        <p id="hint"></p>
+      </div>
+      <div id="foot">
+        <div class="powers">
+          <button id="focus" aria-label="低速移动" aria-pressed="false">
+            <svg><use href="#aim" /></svg><span>低速<small>Shift</small></span>
+          </button>
+          <button id="blast" aria-label="释放呕吐冲击波">
+            <i aria-hidden="true">🤮</i><span><b id="ready">冲击波</b><small id="tip">Space</small></span>
+          </button>
+        </div>
+        <button id="music" title="背景音乐 · 春日影 · Femme Cover" aria-label="关闭背景音乐">
+          <svg><use href="#note" /></svg><span>春日影 <small>Femme Cover</small></span>
+          <span id="music-state"></span>
         </button>
       </div>
-      <div class="meter">
-        <span id="mood">😐</span>反胃值
-        <div class="track"><div id="fill"></div></div>
-        <b id="level">0%</b>
-      </div>
-    </div>
-    <div id="foot">
-      <div class="count">
-        <span>躲过黄瓜</span>
-        <div><b id="count">0</b> 根</div>
-      </div>
-      <button id="blast" aria-label="释放呕吐冲击波">
-        <span>🤮</span>
-        <div><b id="ready">呕吐冲击波</b><small id="tip">点击或按空格</small></div>
-      </button>
-    </div>
+    </aside>
   </div>
+  <audio id="bgm" preload="none" loop src="haruhikage.mp3"></audio>
   <div id="veil" hidden>
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="caption">
       <h2 id="caption"></h2>
